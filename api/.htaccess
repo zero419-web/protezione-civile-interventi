@@ -1,0 +1,6 @@
+<FilesMatch "^(lib|gestione)\.php$">
+    Require all denied
+</FilesMatch>
+
+RewriteEngine On
+RewriteRule ^(crypto-handshake|secure-upload)$ gateway.php [L]
