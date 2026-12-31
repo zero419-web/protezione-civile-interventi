@@ -19,9 +19,21 @@ function h(mixed $v): string
     return htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
-$libPath = is_file(__DIR__ . '/api/lib.php')
-    ? __DIR__ . '/api/lib.php'
-    : (is_file(__DIR__ . '/lib.php') ? __DIR__ . '/lib.php' : null);
+$inApiDir = basename(__DIR__) === 'api';
+$libCandidates = $inApiDir
+    ? [__DIR__ . '/lib.php', dirname(__DIR__) . '/api/lib.php']
+    : [__DIR__ . '/api/lib.php', __DIR__ . '/lib.php'];
+
+$libPath = null;
+foreach ($libCandidates as $candidate) {
+    if (is_file($candidate)) {
+        $libPath = $candidate;
+        break;
+    }
+}
+
+$apiBase = $inApiDir ? '.' : 'api';
+$ufficioUrl = $apiBase . '/ufficio.php';
 
 $token = '';
 $password = '';
@@ -57,20 +69,35 @@ try {
 <form method="post"><button>1. Crea utenze di prova</button></form>
 <?php if ($token !== ''): ?>
 <p>Nell'app (Profilo): codice/matricola <code>DEMO</code>, codice di invio <code><?= h($token) ?></code></p>
-<p>In <a href="api/ufficio.php" target="_blank">api/ufficio.php</a>: utente <code>demo</code>, password <code><?= h($password) ?></code></p>
+<p>In <a href="<?= h($ufficioUrl) ?>" target="_blank"><?= h($ufficioUrl) ?></a>: utente <code>demo</code>, password <code><?= h($password) ?></code></p>
 <p><button id="send">2. Invia scheda di prova</button></p>
 <pre id="out"></pre>
 <script>
 const token = <?= json_encode($token, JSON_UNESCAPED_UNICODE) ?>;
+const apiBase = <?= json_encode($apiBase, JSON_UNESCAPED_UNICODE) ?>;
 const out = document.getElementById('out');
 const uuid = () => crypto.randomUUID();
 async function call(query, body) {
-    const res = await fetch('api/index.php?' + query, { method: 'POST', headers: { 'X-Matricola': 'DEMO', 'X-Token': token }, body });
-    const text = await res.text();
-    let json;
-    try { json = JSON.parse(text); } catch { throw new Error('HTTP ' + res.status + ': ' + text.slice(0, 200)); }
-    if (!json.ok) throw new Error(json.error);
-    return json;
+    const candidates = [
+        `${apiBase}/index.php?${query}`,
+        `index.php?${query}`,
+        `api/index.php?${query}`
+    ];
+    const uniqueCandidates = [...new Set(candidates)];
+    let lastErr = null;
+    for (const url of uniqueCandidates) {
+        const res = await fetch(url, { method: 'POST', headers: { 'X-Matricola': 'DEMO', 'X-Token': token }, body });
+        const text = await res.text();
+        if (res.status === 404) {
+            lastErr = new Error('HTTP 404 su ' + url + ': ' + text.slice(0, 120));
+            continue;
+        }
+        let json;
+        try { json = JSON.parse(text); } catch { throw new Error('HTTP ' + res.status + ' su ' + url + ': ' + text.slice(0, 200)); }
+        if (!json.ok) throw new Error(json.error);
+        return json;
+    }
+    throw lastErr || new Error('Endpoint API non trovato');
 }
 document.getElementById('send').onclick = async () => {
     try {
