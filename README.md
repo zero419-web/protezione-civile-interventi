@@ -21,4 +21,4 @@ I dati ricevuti stanno nella cartella `protezione_dati`, accanto al progetto (o 
 Voci, criticità e mezzi sono in `js/schema.js`. Diagnostica a video: aprire l'app con `?spia`.
 
 ## Versione 3
-Vedi `CHANGELOG.md`. Serve Apache con `mod_rewrite` e `AllowOverride All`, PHP con OpenSSL. La coda è cifrata con una chiave del dispositivo, non con il PIN.
+Vedi [`CHANGELOG.md`](/CHANGELOG.md). Serve Apache con `mod_rewrite` e `AllowOverride All`, PHP con OpenSSL. La coda è cifrata con una chiave del dispositivo, non con il PIN.
