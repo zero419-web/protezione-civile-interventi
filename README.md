@@ -1,4 +1,17 @@
-# Protezione Civile Interventi
+# ⛑️ Protezione Civile Interventi
+
+> [!TIP]
+> 🌐 [https://zero419-web.github.io/protezione-civile-interventi/?spia](https://zero419-web.github.io/protezione-civile-interventi/?spia)
+>
+> `spia.js` è un pannello di diagnostica. Non serve al funzionamento normale: si attiva solo se aggiungi ?spia in fondo all'indirizzo.
+>
+> Compare un riquadro nero con scritte verdi che mostra:
+> 
+> • se il motore PIN e il modulo sopralluoghi sono partiti
+>
+> • se i file principali vengono scaricati, e quanto pesano
+> • gli errori, gli ultimi tocchi e se qualcosa copre il pulsante "Profilo"
+>
 
 PWA per volontari e caposquadra: scheda di intervento, foto, allegati, GPS, firma, PDF/ZIP e invio alla sala operativa, anche senza rete.
 
