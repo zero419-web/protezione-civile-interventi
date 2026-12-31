@@ -41,4 +41,6 @@ Vedi [`CHANGELOG.md`](/CHANGELOG.md). Serve Apache con `mod_rewrite` e `AllowOve
 
 </details>
 
+### 🇮🇹🛰️ Proposta a catalogo N...
 
+[[https://github.com/italia/catalogo-software/issues/73](https://github.com/italia/catalogo-software/issues/75)
