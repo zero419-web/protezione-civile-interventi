@@ -2,7 +2,7 @@
 
 PWA per volontari e caposquadra: scheda di intervento, foto, allegati, GPS, firma, PDF/ZIP e invio alla sala operativa, anche senza rete.
 
-Deriva da **Panzer-Core-Framework** di Valentino Aglianò (licenza EUPL v1.2, vedi `LICENSE`).
+Deriva da [**⚙️🪖 Panzer-Core-Framework**](https://github.com/zero419-web/Panzer-Core-Framework) di Valentino Aglianò (licenza EUPL v1.2, vedi `LICENSE`).
 Non è un'app ufficiale del Dipartimento della Protezione Civile e non sostituisce il 112 né la sala operativa.
 
 ## Pubblicazione
