@@ -22,3 +22,23 @@ Voci, criticità e mezzi sono in `js/schema.js`. Diagnostica a video: aprire l'a
 
 ## Versione 3
 Vedi [`CHANGELOG.md`](/CHANGELOG.md). Serve Apache con `mod_rewrite` e `AllowOverride All`, PHP con OpenSSL. La coda è cifrata con una chiave del dispositivo, non con il PIN.
+
+---
+
+## ⚖️ Licenza
+
+<details>
+<summary><strong>⚖️ Espandi Licenza EUPL v1.2 e Riuso PA</strong></summary>
+<br>
+
+- ⚙️📑 Progetto rilasciato sotto licenza aperta **🇪🇺 EUPL v1.2** (*European Union Public Licence*) e metadati `publiccode.yml` secondo le **Linee Guida AgID sull'acquisizione e il riuso di software per le PA (Art. 68 e 69 del CAD)**, rendendolo idoneo alla valutazione comparativa e all'adozione da parte delle amministrazioni.
+
+- 📜 La legalità del riuso, la trasparenza del codice e la conformità ai framework normativi dell'Unione Europea sono garantiti. Consulta i file : 
+
+   - [`LICENSE`](/LICENSE)
+
+   - [`LICENSE.md`](/LICENSE.md)
+
+</details>
+
+
