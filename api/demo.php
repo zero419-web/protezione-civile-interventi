@@ -1,0 +1,61 @@
+<?php
+// DEMO: crea le utenze di prova e invia una scheda finta all'Ente. Solo dal PC stesso. Cancellare dal server vero.
+declare(strict_types=1);
+$host = preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? '');
+if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true) || !in_array($host, ['localhost', '127.0.0.1', '[::1]'], true)) {
+    http_response_code(404);
+    exit;
+}
+require __DIR__ . '/api/lib.php';
+header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: no-store');
+
+$token = $password = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') === 'same-origin') {
+    $users = users();
+    $token = implode('-', str_split(strtoupper(bin2hex(random_bytes(10))), 5));
+    $password = bin2hex(random_bytes(6));
+    $users['agenti']['DEMO'] = ['nome' => 'Prova Demo', 'token_sha256' => hash('sha256', $token)];
+    $users['ufficio']['demo'] = password_hash($password, PASSWORD_DEFAULT);
+    write_json(data_dir() . '/utenti.json', $users);
+}
+?>
+<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo invio all'Ente</title>
+<style>body{font:16px/1.5 system-ui;max-width:520px;margin:24px auto;padding:0 16px}button{font:inherit;padding:10px 16px}code,pre{background:#eef;padding:2px 6px;white-space:pre-wrap;word-break:break-all}</style>
+<h1>Demo invio all'Ente</h1>
+<form method="post"><button>1. Crea utenze di prova</button></form>
+<?php if ($token): ?>
+<p>Nell'app (Profilo): codice/matricola <code>DEMO</code>, codice di invio <code><?= $token ?></code></p>
+<p>In <a href="api/ufficio.php" target="_blank">api/ufficio.php</a>: utente <code>demo</code>, password <code><?= $password ?></code></p>
+<p><button id="send">2. Invia scheda di prova</button></p>
+<pre id="out"></pre>
+<script>
+const token = <?= json_encode($token) ?>;
+const out = document.getElementById('out');
+const uuid = () => crypto.randomUUID();
+async function call(query, body) {
+    const res = await fetch('api/index.php?' + query, { method: 'POST', headers: { 'X-Matricola': 'DEMO', 'X-Token': token }, body });
+    const text = await res.text();
+    let json;
+    try { json = JSON.parse(text); } catch { throw new Error('HTTP ' + res.status + ': ' + text.slice(0, 200)); }
+    if (!json.ok) throw new Error(json.error);
+    return json;
+}
+document.getElementById('send').onclick = async () => {
+    try {
+        out.textContent = 'Invio...';
+        const bytes = new TextEncoder().encode('Allegato di prova');
+        const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('');
+        const id = uuid(), file = uuid();
+        const init = await call('a=init', JSON.stringify({
+            pratica: { id, dati: { tipo: 'PROVA DEMO', indirizzo: 'Via di Prova', civico: '1' } },
+            files: [{ id: file, name: 'prova.txt', mime: 'text/plain', size: bytes.length, sha256: hash }]
+        }));
+        await call(`a=chunk&p=${id}&f=${file}&offset=${init.offsets[file]}`, bytes);
+        const done = await call(`a=commit&p=${id}`);
+        out.textContent = 'RICEVUTO dall\'Ente. Numero: ' + done.receipt.numero;
+    } catch (e) { out.textContent = 'ERRORE: ' + e.message; }
+};
+</script>
+<?php endif ?>
