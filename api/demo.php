@@ -1,37 +1,67 @@
 <?php
 // DEMO: crea le utenze di prova e invia una scheda finta all'Ente. Solo dal PC stesso. Cancellare dal server vero.
 declare(strict_types=1);
+
 $host = preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? '');
-if (!in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true) || !in_array($host, ['localhost', '127.0.0.1', '[::1]'], true)) {
+if (
+    !in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
+    || !in_array($host, ['localhost', '127.0.0.1', '[::1]'], true)
+) {
     http_response_code(404);
     exit;
 }
-require __DIR__ . '/api/lib.php';
+
 header('Content-Type: text/html; charset=utf-8');
 header('Cache-Control: no-store');
 
-$token = $password = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') === 'same-origin') {
-    $users = users();
-    $token = implode('-', str_split(strtoupper(bin2hex(random_bytes(10))), 5));
-    $password = bin2hex(random_bytes(6));
-    $users['agenti']['DEMO'] = ['nome' => 'Prova Demo', 'token_sha256' => hash('sha256', $token)];
-    $users['ufficio']['demo'] = password_hash($password, PASSWORD_DEFAULT);
-    write_json(data_dir() . '/utenti.json', $users);
+function h(mixed $v): string
+{
+    return htmlspecialchars((string) $v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+$libPath = is_file(__DIR__ . '/api/lib.php')
+    ? __DIR__ . '/api/lib.php'
+    : (is_file(__DIR__ . '/lib.php') ? __DIR__ . '/lib.php' : null);
+
+$token = '';
+$password = '';
+$error = '';
+
+try {
+    if ($libPath === null) {
+        throw new RuntimeException('Impossibile trovare lib.php (verificare la posizione di demo.php rispetto ad api/).');
+    }
+    require $libPath;
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') === 'same-origin') {
+        $users = users();
+        $token = implode('-', str_split(strtoupper(bin2hex(random_bytes(10))), 5));
+        $password = bin2hex(random_bytes(6));
+        $users['agenti']['DEMO'] = ['nome' => 'Prova Demo', 'token_sha256' => hash('sha256', $token)];
+        $users['ufficio']['demo'] = password_hash($password, PASSWORD_DEFAULT);
+        write_json(data_dir() . '/utenti.json', $users);
+    }
+} catch (Throwable $e) {
+    error_log('sopralluoghi demo.php: ' . $e->getMessage());
+    http_response_code(500);
+    $error = $e->getMessage();
 }
 ?>
 <!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Demo invio all'Ente</title>
-<style>body{font:16px/1.5 system-ui;max-width:520px;margin:24px auto;padding:0 16px}button{font:inherit;padding:10px 16px}code,pre{background:#eef;padding:2px 6px;white-space:pre-wrap;word-break:break-all}</style>
+<style>body{font:16px/1.5 system-ui;max-width:520px;margin:24px auto;padding:0 16px}button{font:inherit;padding:10px 16px}code,pre{background:#eef;padding:2px 6px;white-space:pre-wrap;word-break:break-all}.err{color:#b3261e;background:#fdecea;padding:10px 12px;border-radius:8px}</style>
 <h1>Demo invio all'Ente</h1>
+<?php if ($error !== ''): ?>
+<p class="err">Errore: <?= h($error) ?></p>
+<?php endif ?>
 <form method="post"><button>1. Crea utenze di prova</button></form>
-<?php if ($token): ?>
-<p>Nell'app (Profilo): codice/matricola <code>DEMO</code>, codice di invio <code><?= $token ?></code></p>
-<p>In <a href="api/ufficio.php" target="_blank">api/ufficio.php</a>: utente <code>demo</code>, password <code><?= $password ?></code></p>
+<?php if ($token !== ''): ?>
+<p>Nell'app (Profilo): codice/matricola <code>DEMO</code>, codice di invio <code><?= h($token) ?></code></p>
+<p>In <a href="api/ufficio.php" target="_blank">api/ufficio.php</a>: utente <code>demo</code>, password <code><?= h($password) ?></code></p>
 <p><button id="send">2. Invia scheda di prova</button></p>
 <pre id="out"></pre>
 <script>
-const token = <?= json_encode($token) ?>;
+const token = <?= json_encode($token, JSON_UNESCAPED_UNICODE) ?>;
 const out = document.getElementById('out');
 const uuid = () => crypto.randomUUID();
 async function call(query, body) {
