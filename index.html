@@ -1,0 +1,203 @@
+<!--
+  Protezione Civile Interventi — opera derivata da ⚙️🪖 Panzer-Core-Framework di Valentino Aglianò
+  https://github.com/zero419-web/Panzer-Core-Framework
+  Licenza: EUPL v1.2 (vedi LICENSE). Modifiche: dashboard e scheda di intervento, 2026.
+-->
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob: data:; script-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' blob: data:;">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0b2f5b">
+    <title>Protezione Civile Interventi</title>
+    <link rel="manifest" href="PA_PWA.webmanifest" crossorigin="use-credentials">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon.png">
+    <script src="js/spia.js"></script>
+    <link rel="stylesheet" href="css/sopralluoghi.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="brand">
+        <img id="PA-header-mascot" src="./icon.png" alt="" width="40" height="40">
+        <span id="PA-header-mascot-fallback" class="header-mascot-fallback" aria-hidden="true">🏛️</span>
+        <div>
+            <h1>Protezione Civile</h1>
+            <p>Interventi sul territorio</p>
+        </div>
+    </div>
+    <div class="chips">
+        <button id="btn-theme" type="button" class="theme-btn" aria-label="Cambia tema">◐</button>
+        <span id="net-chip" class="net-chip">Online</span>
+        <button id="PA-session-chip" type="button" class="session-chip" data-state="checking" aria-live="polite" title="Stato del caveau">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span id="PA-session-chip-text">Verifica sessione…</span>
+        </button>
+    </div>
+</header>
+
+<nav class="nav" aria-label="Sezioni">
+    <button type="button" data-view="home"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></svg></span>Cruscotto</button>
+    <button type="button" data-view="pratiche"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></svg></span>Interventi</button>
+    <button type="button" class="nav-new" data-new><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Nuovo</button>
+    <button type="button" data-view="documenti"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></span>Documenti</button>
+    <button type="button" data-view="impostazioni"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg></span>Profilo</button>
+</nav>
+
+<main>
+    <div id="lock-banner" class="alert alert-warn lock-banner" hidden>
+        <span id="lock-text"></span>
+        <button id="btn-unlock" type="button" class="btn btn-primary btn-sm">🔓 Sblocca</button>
+    </div>
+
+    <section id="view-home" class="view">
+        <div class="hero">
+            <h2>Sei sul posto?</h2>
+            <p>Compila la scheda, scatta le foto e invia tutto alla sala operativa. Funziona anche senza rete.</p>
+            <button type="button" class="btn btn-primary btn-lg" data-new>＋ Nuovo intervento</button>
+        </div>
+        <a class="sos" href="tel:112"><strong>📞 Chiama il 112</strong><span>Per persone in pericolo. L'app non sostituisce la sala operativa.</span></a>
+        <div id="profile-warning" class="alert alert-warn" hidden>
+            Per inviare le schede completa il tuo profilo e il codice di invio.
+            <button type="button" class="btn btn-outline btn-sm" data-view="impostazioni">Completa il profilo</button>
+        </div>
+        <div id="home-stats" class="stats"></div>
+        <h3 class="heading">Attività recenti</h3>
+        <ul id="home-list" class="pratiche"></ul>
+    </section>
+
+    <section id="view-pratiche" class="view" hidden>
+        <h2>I miei interventi</h2>
+        <div class="toolbar">
+            <input id="pratiche-search" type="search" placeholder="Cerca per luogo, emergenza, caposquadra, ricevuta…" aria-label="Cerca">
+            <select id="pratiche-filter" aria-label="Filtra per stato">
+                <option value="">Tutti gli stati</option>
+                <option value="bozza">Bozze</option>
+                <option value="in_coda">In attesa di invio</option>
+                <option value="inviata">Inviate</option>
+            </select>
+        </div>
+        <ul id="pratiche-list" class="pratiche"></ul>
+    </section>
+
+    <section id="view-editor" class="view" hidden>
+        <div class="editor-head">
+            <button id="btn-close-editor" type="button" class="btn btn-outline btn-sm">← Interventi</button>
+            <div>
+                <h2 id="editor-title">Intervento</h2>
+                <p id="editor-save-state" role="status"></p>
+            </div>
+        </div>
+        <ol id="editor-steps" class="steps"></ol>
+        <div id="editor-body"></div>
+        <div class="editor-nav">
+            <button id="btn-prev" type="button" class="btn btn-outline">← Indietro</button>
+            <button id="btn-next" type="button" class="btn btn-primary">Avanti →</button>
+        </div>
+    </section>
+
+    <section id="view-documenti" class="view" hidden>
+        <h2>Documenti di servizio</h2>
+        <p class="note">Vademecum e promemoria operativi, scaricati e cifrati per la consultazione senza rete.</p>
+        <div class="card">
+            <div class="card-head">
+                <h3>Archivio offline</h3>
+                <span id="PA-status-badge" class="badge-status badge-init">Inizializzazione…</span>
+            </div>
+            <div class="actions">
+                <button id="PA-btn-sync" type="button" class="btn btn-primary">🔄 Scarica e cifra</button>
+                <label id="PA-toggle-autosync-unlock" class="switch" for="PA-autosync-on-unlock">
+                    <input type="checkbox" id="PA-autosync-on-unlock" checked> Aggiorna a ogni sblocco
+                </label>
+            </div>
+            <div class="progress-row"><span>Avanzamento</span><span id="PA-progress-text">0% ( 0 / 0 )</span></div>
+            <progress id="PA-progress-bar" value="0" max="100"></progress>
+            <div class="toolbar">
+                <input type="text" id="PA-storage-search" class="search-input" placeholder="Filtra per nome, tipo o categoria…" aria-label="Filtra documenti">
+                <label class="switch"><input type="checkbox" id="PA-toggle-core-assets"> Mostra file dell'app</label>
+                <button id="PA-btn-refresh-storage" type="button" class="btn btn-outline btn-sm">Aggiorna elenco</button>
+            </div>
+            <div class="table-wrap">
+                <table class="storage-table">
+                    <thead><tr><th>Documento</th><th>Tipo</th><th>Dimensione</th><th>Archivio</th><th>Azione</th></tr></thead>
+                    <tbody id="PA-storage-tbody"><tr><td colspan="5">Nessun documento scaricato.</td></tr></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section id="view-impostazioni" class="view" hidden>
+        <h2>Profilo e sicurezza</h2>
+        <form id="profile-form" class="card" autocomplete="off">
+            <h3>Dati dell'operatore</h3>
+            <div class="grid">
+                <div class="field"><label for="pr-nome">Cognome e nome</label><input id="pr-nome" name="nome" required maxlength="100"></div>
+                <div class="field"><label for="pr-matricola">Codice volontario</label><input id="pr-matricola" name="matricola" required maxlength="30" pattern="[A-Za-z0-9._\-]+"></div>
+                <div class="field"><label for="pr-qualifica">Ruolo</label><input id="pr-qualifica" name="qualifica" maxlength="100" placeholder="Volontario, caposquadra, coordinatore"></div>
+                <div class="field"><label for="pr-ente">Organizzazione</label><input id="pr-ente" name="ente" maxlength="100" placeholder="Gruppo comunale o associazione"></div>
+                <div class="field"><label for="pr-ufficio">Squadra / Sezione</label><input id="pr-ufficio" name="ufficio" maxlength="100"></div>
+                <div class="field"><label for="pr-token">Codice di invio (rilasciato dalla sala operativa)</label><input id="pr-token" name="token" type="password" maxlength="100"></div>
+            </div>
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">Salva profilo</button>
+                <button type="button" id="btn-ping" class="btn btn-outline">Verifica collegamento</button>
+            </div>
+        </form>
+
+        <div class="card">
+            <h3>Accesso e sicurezza</h3>
+            <p class="note">Il PIN (16–32 caratteri) protegge tutti i dati. <strong>Dopo 3 PIN errati il caveau viene cancellato</strong> e le schede non inviate vanno perse.</p>
+            <div class="actions">
+                <button id="PA-btn-lock-session" type="button" class="btn btn-primary">🔒 Termina sessione</button>
+                <button id="PA-btn-change-pin" type="button" class="btn btn-outline">🔑 Cambia PIN</button>
+                <button id="PA-btn-register-prf" type="button" class="btn btn-outline" style="display:none">🧬 Associa passkey</button>
+                <button id="PA-btn-install" type="button" class="btn btn-outline" style="display:none">📲 Installa app</button>
+                <button id="PA-btn-purge" type="button" class="btn btn-danger">🗑️ Cancella tutti i dati</button>
+            </div>
+        </div>
+
+        <details class="card">
+            <summary>Diagnostica (per l'ufficio informatico)</summary>
+            <div id="PA-metrics-container" class="metrics">
+                <div><b id="metric-completed">0</b>Completati</div>
+                <div><b id="metric-total">0</b>Totali</div>
+                <div><b id="metric-failed">0</b>Falliti</div>
+                <div><b id="metric-retries">0</b>Tentativi rete</div>
+            </div>
+            <div id="PA-terminal-output" class="terminal"></div>
+            <div class="actions">
+                <button id="PA-btn-clear-log" type="button" class="btn btn-outline btn-sm">Pulisci registro</button>
+                <a id="PA-btn-break" href="./PANZER_BREAK_GLASS_VAULT_EXTRACTOR.html" class="btn btn-outline btn-sm">Recupero documenti (Break Glass)</a>
+                <a id="PA-btn-forensic" href="./PANZER_ANALISI_FORENSE_DEMO.html" class="btn btn-outline btn-sm">Analisi forense cache</a>
+            </div>
+        </details>
+        <p class="note">Basato su Panzer-Core-Framework di Valentino Aglianò — licenza EUPL v1.2.</p>
+    </section>
+</main>
+
+<input id="file-camera" type="file" accept="image/*" capture="environment" hidden>
+<input id="file-gallery" type="file" accept="image/*" multiple hidden>
+<input id="file-docs" type="file" multiple hidden accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.doc,.docx,.xls,.xlsx,.odt,.ods,.txt,.p7m,.eml,.mp4,.mov,.m4a,.mp3">
+
+<dialog id="app-modal" class="modal"></dialog>
+<div id="toasts" role="status" aria-live="polite"></div>
+
+<!-- Visore documenti isolato (invariato) -->
+<div id="PA-sandbox-modal" class="modal-overlay">
+    <div class="modal-header">
+        <span id="PA-sandbox-title">Visore documenti (sola lettura)</span>
+        <div>
+            <button id="PA-btn-zoom-out" type="button" class="btn btn-sm" aria-label="Rimpicciolisci">−</button>
+            <button id="PA-btn-zoom-in" type="button" class="btn btn-sm" aria-label="Ingrandisci">＋</button>
+            <button id="PA-btn-close-sandbox" type="button" class="btn btn-sm btn-danger" aria-label="Chiudi">✖</button>
+        </div>
+    </div>
+    <div class="modal-body-wrapper" id="PA-modal-body-wrapper">
+        <iframe id="PA-sandbox-frame" title="Documento in sola lettura"></iframe>
+    </div>
+</div>
+
+<script type="module" src="js/app.js" data-panzer-sdk="SDK_2.js"></script>
+</body>
+</html>

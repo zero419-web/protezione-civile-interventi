@@ -1,0 +1,53 @@
+publiccodeYmlVersion: 0.7.0
+name: Protezione Civile Interventi
+# url: inserire l'indirizzo del repository
+isBasedOn: https://github.com/zero419-web/Panzer-Core-Framework
+softwareVersion: 3.0.0
+releaseDate: 2026-12-31
+platforms:
+  - web
+categories:
+  - it-security
+  - data-collection
+  - document-management
+organisation:
+  name: zero419-web
+  uri: https://github.com/zero419-web/
+developmentStatus: development
+softwareType: standalone/web
+intendedAudience:
+  scope:
+    - local-authorities
+    - government
+description:
+  it:
+    shortDescription: PWA per le schede di intervento di Protezione Civile.
+    longDescription: >
+      Protezione Civile Interventi è una web app derivata da Panzer-Core-Framework
+      per volontari e caposquadra. Permette di compilare sul campo la scheda di
+      intervento con tipo di emergenza, livello di allerta, squadra, mezzi,
+      popolazione coinvolta, criticità e azioni svolte, con GPS, foto, allegati e
+      firma. I dati sono cifrati sul dispositivo e l'applicazione funziona anche
+      senza rete. Non è un'app ufficiale del Dipartimento della Protezione Civile
+      e non sostituisce il numero di emergenza 112 né la sala operativa.
+    features:
+      - Coda di invio nel Service Worker, attiva anche a caveau chiuso.
+      - Allegati fino a circa 1 GB inviati a blocchi cifrati.
+      - Scheda di intervento guidata in 6 passi.
+      - Foto, allegati, firma, PDF e pacchetto ZIP.
+      - Salvataggio cifrato locale e invio in coda senza rete.
+      - Pagina della sala operativa e gestione utenze in PHP.
+      - Autenticazione con PIN, passkey e blocco automatico.
+legal:
+  license: EUPL-1.2
+  mainCopyrightOwner: Valentino Aglianò
+maintenance:
+  type: internal
+  contacts:
+    - name: Valentino Aglianò
+      email: valentinoagliano@live.it
+      affiliation: Istruttore Informatico - Idoneo Concorso Nazionale ASMEL 2025
+localisation:
+  localisationReady: false
+  availableLanguages:
+    - it-IT

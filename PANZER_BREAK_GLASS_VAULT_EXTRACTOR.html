@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="it">
+<!--
+================================================================================
+  🔨🧰 PANZER BREAK-GLASS VAULT EXTRACTOR
+  v2.2.0
+  
+  ⚠️NOTA: funzionalità non garantita al 100%
+================================================================================
+  📦 Ecosistema:  ⚙️🪖 Panzer-Core-Framework
+  
+  👤 Autore:      Valentino Aglianò ( Perito Ind. Informatico 2013 / Idoneo ASMEL 2025 )
+ 
+  ⚖️ Licenza:     🇪🇺 EUPL v1.2 — Riuso PA (Art. 68-69 CAD)
+  
+  🌐 Repo:        https://github.com/zero419-web/Panzer-Core-Framework
+================================================================================
+-->
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-3OJpBI4j57P3YW90+60bpHZrAU1oCmifIszI2pf3Euo='; style-src 'sha256-v8wieJ03aq9K7qCGYj94dx5isUf6fN/MDfhvcQT7ZIA='; img-src data:; connect-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none';">
+<title>PANZER Break-Glass Vault Extractor — v2.2</title>
+<style>
+:root{
+color-scheme:dark;
+--bg:#0d1117;--panel:#161b22;--panel-2:#0d1117;--border:#30363d;--border-h:#8b949e;
+--text:#c9d1d9;--text2:#c9d1d9;--muted:#8b949e;
+--cyan:#58a6ff;--cyan-d:rgba(88,166,255,.15);
+--em:#2ea043;--em-d:rgba(46,160,67,.15);
+--gold:#d29922;--gold-d:rgba(210,153,34,.15);
+--red:#f85149;--red-d:rgba(218,54,51,.15);
+--violet:#a371f7;--violet-d:rgba(163,113,247,.15);--blue:#58a6ff;--term:#040d1a;
+--r:8px;--rs:6px;--sh:0 4px 24px rgba(0,0,0,.35);
+--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+--mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.5;min-height:100vh}
+header{padding:14px 20px;border-bottom:1px solid var(--border);background:var(--bg);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50;backdrop-filter:blur(12px)}
+.brand h1{margin:0;font-size:1.05rem;font-weight:700;color:var(--cyan)}
+.brand .sub{font-size:.72rem;color:var(--muted);font-weight:500}
+.header-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:.72rem;font-weight:600;border:1px solid var(--border);background:var(--panel-2);color:var(--text2)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex-shrink:0}
+.dot.ok{background:var(--em);box-shadow:0 0 8px var(--em)}
+.dot.warn{background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.dot.err{background:var(--red);box-shadow:0 0 8px var(--red)}
+.dot.busy{background:var(--cyan);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.step-rail{max-width:1100px;margin:0 auto;padding:16px 18px 0;display:flex;gap:4px;align-items:center;overflow-x:auto}
+.step{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid var(--border);background:var(--panel-2);color:var(--muted);font-size:.75rem;font-weight:600;white-space:nowrap;transition:all .2s}
+.step .num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;background:var(--border);color:var(--muted)}
+.step.active{border-color:rgba(88,166,255,.4);background:var(--cyan-d);color:var(--cyan)}
+.step.active .num{background:var(--cyan);color:#0b0f19}
+.step.done{border-color:rgba(46,160,67,.35);background:var(--em-d);color:var(--em)}
+.step.done .num{background:var(--em);color:#0b0f19}
+.step-sep{width:16px;height:2px;background:var(--border);flex-shrink:0}
+.step-sep.done{background:rgba(46,160,67,.4)}
+main{max-width:1100px;margin:0 auto;padding:14px 18px 32px;display:grid;gap:12px}
+details.sec{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);transition:border-color .2s}
+details.sec:hover{border-color:var(--border-h)}
+details.sec[open]{border-color:rgba(88,166,255,.2)}
+details.sec>summary{list-style:none;cursor:pointer;padding:13px 16px;background:linear-gradient(105deg,rgba(88,166,255,.06),transparent 60%);color:var(--text);font-weight:650;font-size:.9rem;display:flex;align-items:center;justify-content:space-between;gap:12px;user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+.sum-left{display:flex;align-items:center;gap:10px}
+.badge-step{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:999px;background:var(--cyan-d);color:var(--cyan);letter-spacing:.04em}
+details.sec>summary::after{content:"";width:18px;height:18px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%237d8da3'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E") center/contain no-repeat;transition:transform .2s;flex-shrink:0}
+details.sec[open]>summary::after{transform:rotate(180deg)}
+.sec-body{padding:14px 16px 16px;border-top:1px solid var(--border)}
+label{display:block;font-size:.75rem;font-weight:600;color:var(--muted);margin:0 0 5px;letter-spacing:.02em}
+.field{margin-bottom:10px}
+input[type=file],input[type=password],input[type=number],input[type=text],input[type=search],select{
+width:100%;padding:9px 12px;border-radius:var(--rs);border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-size:.86rem;font-family:inherit;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(88,166,255,.15)}
+input::placeholder{color:var(--muted);opacity:.7}
+.grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button{padding:9px 14px;border-radius:var(--rs);border:1px solid var(--border);background:var(--panel-2);color:var(--text);font-weight:600;font-size:.82rem;font-family:inherit;cursor:pointer;transition:border-color .15s,background .15s,transform .1s,opacity .15s;display:inline-flex;align-items:center;gap:6px}
+button:hover:not(:disabled){border-color:var(--cyan);background:rgba(88,166,255,.06)}
+button:active:not(:disabled){transform:scale(.98)}
+button.primary{background:#238636;border-color:#2ea043;color:#fff}
+button.primary:hover:not(:disabled){background:#2ea043}
+button.emerald{background:linear-gradient(135deg,#065f46,#047857);border-color:var(--em);color:#ecfdf5;box-shadow:0 2px 12px rgba(46,160,67,.15)}
+button.emerald:hover:not(:disabled){background:linear-gradient(135deg,#047857,#059669)}
+button.danger{background:linear-gradient(135deg,#7f1d1d,#991b1b);border-color:var(--red);color:#fef2f2}
+button.violet{background:linear-gradient(135deg,#4c1d95,#5b21b6);border-color:var(--violet);color:#f5f3ff}
+button.ghost{background:transparent;border-color:var(--border);color:var(--text2)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none}
+button.sm{padding:5px 10px;font-size:.74rem}
+.dropzone{border:2px dashed var(--border);border-radius:var(--r);padding:28px 16px;text-align:center;background:var(--panel-2);color:var(--muted);font-size:.85rem;transition:border-color .2s,background .2s;cursor:pointer}
+.dropzone:hover,.dropzone:focus{border-color:rgba(88,166,255,.5);background:var(--cyan-d);color:var(--cyan);outline:none}
+.dropzone.dragover{border-color:var(--cyan);background:rgba(88,166,255,.1);color:var(--cyan)}
+.dropzone.has-file{border-style:solid;border-color:rgba(46,160,67,.4);background:var(--em-d)}
+.dz-icon{font-size:1.8rem;margin-bottom:8px;opacity:.7}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.stat{background:var(--panel-2);border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px}
+.stat .k{font-size:.68rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.stat .v{font-size:1.2rem;font-weight:700;color:var(--em);margin-top:3px;font-variant-numeric:tabular-nums}
+.stat .v.warn{color:var(--gold)}.stat .v.err{color:var(--red)}.stat .v.n{color:var(--text2)}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px;align-items:center}
+.toolbar input[type=search]{flex:1;min-width:160px}
+.toolbar select{width:auto;min-width:110px}
+.table-scroll{width:100%;max-height:52vh;overflow:auto;border:1px solid var(--border);border-radius:var(--rs);background:var(--panel-2)}
+table{width:100%;min-width:900px;border-collapse:collapse;font-size:.8rem}
+th,td{padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+th{position:sticky;top:0;z-index:2;color:var(--muted);background:#0d1117;white-space:nowrap;font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+td.col-path{max-width:340px;overflow-wrap:anywhere;word-break:break-word}
+td.col-path code{font-family:var(--mono);font-size:.76rem;color:var(--text2)}
+td.col-meta,td.col-action{white-space:nowrap}
+tr:hover td{background:rgba(88,166,255,.03)}
+tr:last-child td{border-bottom:none}
+.empty-row td{text-align:center;padding:32px 16px;color:var(--muted)}
+.chk-col{width:40px;text-align:center}
+input[type=checkbox]{accent-color:var(--cyan);cursor:pointer;width:15px;height:15px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.68rem;font-weight:700}
+.b-ok{background:var(--em-d);color:var(--em)}.b-warn{background:var(--gold-d);color:var(--gold)}
+.b-err{background:var(--red-d);color:var(--red)}.b-info{background:rgba(96,165,250,.12);color:var(--blue)}
+.log{background:var(--term);border:1px solid var(--border);border-radius:var(--rs);padding:12px;font-family:var(--mono);font-size:.74rem;max-height:200px;overflow:auto;white-space:pre-wrap;color:#9db0c7;line-height:1.55}
+.note{font-size:.76rem;color:var(--muted);margin-top:10px;line-height:1.45}
+.guide-list{margin:4px 0 0;padding-left:18px;font-size:.84rem;color:var(--text2)}
+.guide-list li{margin-bottom:6px}.guide-list strong{color:var(--text)}
+.callout{margin-top:12px;padding:10px 12px;border-radius:var(--rs);border-left:3px solid var(--gold);background:var(--gold-d);color:#fde68a;font-size:.8rem}
+.callout.danger{border-left-color:var(--red);background:var(--red-d);color:#fecaca}
+.dump-meta{margin-top:10px;padding:8px 12px;border-radius:var(--rs);background:var(--panel-2);border:1px solid var(--border);font-size:.78rem;color:var(--text2)}
+.dump-meta code{font-family:var(--mono);font-size:.74rem;color:var(--cyan)}
+.progress-wrap{display:none;margin-top:12px}.progress-wrap.active{display:block}
+.progress-bar{height:5px;background:var(--border);border-radius:999px;overflow:hidden}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--cyan),var(--em));transition:width .3s;border-radius:999px}
+.progress-label{font-size:.72rem;color:var(--muted);margin-top:5px;font-weight:500}
+.pin-strength{height:3px;border-radius:999px;background:var(--border);margin-top:6px;overflow:hidden}
+.pin-strength-fill{height:100%;width:0%;transition:width .2s,background .2s;border-radius:999px}
+.toast-host{position:fixed;bottom:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{pointer-events:auto;padding:10px 16px;border-radius:var(--rs);background:var(--panel);border:1px solid var(--border);color:var(--text);font-size:.82rem;font-weight:550;box-shadow:var(--sh);animation:toastIn .25s ease;max-width:360px}
+.toast.ok{border-color:rgba(46,160,67,.4);background:#0c1f18}
+.toast.err{border-color:rgba(248,113,113,.4);background:#1f0c0c}
+.toast.warn{border-color:rgba(251,191,36,.4);background:#1f1a0c}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+footer{text-align:center;padding:14px 18px 24px;font-size:.7rem;color:var(--muted)}
+@media(max-width:640px){header{padding:12px 14px}.brand h1{font-size:.95rem}main{padding:10px 12px 24px}.stats{grid-template-columns:repeat(2,1fr)}}
+.hint{font-size:.78rem;opacity:.8}.mt{margin-top:12px}.logbar{margin:0 0 10px}
+.ok-t{color:var(--em)}
+.store{display:inline-block;padding:3px 9px;border-radius:999px;border:1px solid;font-size:.7rem;font-weight:700}
+.store-bunker{color:var(--violet);border-color:var(--violet);background:var(--violet-d)}
+.store-user{color:var(--blue);border-color:var(--blue);background:var(--cyan-d)}
+tr.row-bunker td:first-child{box-shadow:inset 3px 0 var(--violet)}
+tr.row-user td:first-child{box-shadow:inset 3px 0 var(--blue)}
+.check{display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--gold)}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>🔨🧰 PANZER Break-Glass</h1>
+    <div class="sub">Vault Extractor v2.2.0</div>
+  </div>
+  <div class="header-right">
+    <span class="pill"><span class="dot ok" id="netDot"></span> <span id="netLabel">Offline</span></span>
+    <span class="pill"><span class="dot" id="ramDot"></span> <span id="ramLabel">RAM sterile</span></span>
+  </div>
+</header>
+
+<nav class="step-rail" aria-label="Avanzamento">
+  <div class="step active" id="step1"><span class="num">1</span> Dump</div>
+  <div class="step-sep" id="sep1"></div>
+  <div class="step" id="step2"><span class="num">2</span> PIN</div>
+  <div class="step-sep" id="sep2"></div>
+  <div class="step" id="step3"><span class="num">3</span> Estrazione</div>
+  <div class="step-sep" id="sep3"></div>
+  <div class="step" id="step4"><span class="num">4</span> Export</div>
+</nav>
+
+<main>
+<details class="sec">
+  <summary><span class="sum-left"><span class="badge-step">INFO</span> Protocollo Break-Glass &amp; Zero-Trust</span></summary>
+  <div class="sec-body">
+    <ul class="guide-list">
+      <li><strong>Snapshot:</strong> dump subito dopo creazione/aggiornamento cassaforte.</li>
+      <li><strong>PIN &amp; iterazioni:</strong> offline, separati dal dump.</li>
+      <li><strong>Mai</strong> testare PIN dubbi sull'app viva (lockout a 3 errori).</li>
+      <li><strong>Solo download:</strong> nessun file viene aperto o renderizzato; i tipi attivi (HTML, SVG, JS, eseguibili) ricevono il suffisso <code>.quarantine</code>.</li>
+      <li><strong>Zero rete:</strong> CSP blocca ogni connect. Nessun CDN/analytics.</li>
+      <li><strong>Bonifica RAM</strong> obbligatoria a fine sessione.</li>
+    </ul>
+    <div class="callout danger">Senza dump preventivo + PIN, un device morto non e recuperabile.</div>
+  </div>
+</details>
+
+<details class="sec" open>
+  <summary><span class="sum-left"><span class="badge-step">STEP 1</span> Acquisizione Dump / Snapshot</span></summary>
+  <div class="sec-body">
+    <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Carica dump JSON">
+      <div class="dz-icon">📦</div>
+      <strong>Trascina qui</strong> il file dump · oppure clicca per selezionarlo<br>
+      <span class="hint">Accetta .json · schema panzer-vault-dump-v1</span>
+      <input type="file" id="dumpFile" accept=".json,application/json" hidden>
+    </div>
+    <div class="dump-meta" id="dumpMeta">Nessun dump caricato. Carica un file o esegui dump preventivo sulla stessa origin della PWA.</div>
+    <div class="grid-2 mt">
+      <div class="field"><label for="dbNameInput">IndexedDB Vault</label><input type="text" id="dbNameInput" value="PWA_Vault" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="storeNameInput">ObjectStore chiavi</label><input type="text" id="storeNameInput" value="keys" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="bunkerCacheInput">Cache Bunker</label><input type="text" id="bunkerCacheInput" value="PA_PANZER_ENGINE_v7.9.66" autocomplete="off" spellcheck="false"></div>
+      <div class="field"><label for="userCacheInput">Cache UserCache</label><input type="text" id="userCacheInput" value="user_PA_PANZER_ENGINE_v7.9.66" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div class="row">
+      <button id="btnDeviceDump" class="emerald" type="button">📥 Dump preventivo su questo device</button>
+      <button id="btnValidateDump" class="ghost" type="button" disabled>🔍 Valida schema</button>
+      <button id="btnTemplate" class="ghost" type="button">📄 Schema vuoto</button>
+      <button id="btnExportSnippet" class="ghost" type="button">📋 Snippet DevTools</button>
+    </div>
+    <div class="note">Il dump preventivo legge IndexedDB + Cache in <strong>sola lettura</strong> e non tocca il contatore errori PIN.</div>
+  </div>
+</details>
+
+<details class="sec" open>
+  <summary><span class="sum-left"><span class="badge-step">STEP 2</span> Unwrap Master Key</span></summary>
+  <div class="sec-body">
+    <div class="field">
+      <label for="pinInput">PIN di emergenza</label>
+      <input type="password" id="pinInput" placeholder="16–32 caratteri consigliati" autocomplete="off" spellcheck="false">
+      <div class="pin-strength"><div class="pin-strength-fill" id="pinStrength"></div></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label for="iterInput">Iterazioni PBKDF2-SHA256</label><input type="number" id="iterInput" value="900000" min="10000" step="1000"></div>
+      <div class="field"><label for="canaryInput">Canarino (opzionale)</label><input type="text" id="canaryInput" value="KANARY_OK_PANZER_KEY" autocomplete="off" spellcheck="false"></div>
+    </div>
+    <div class="row">
+      <button id="btnUnlock" class="primary" type="button" disabled>🔓 Unwrap &amp; Estrai</button>
+      <button id="btnShowPin" class="ghost" type="button">👁 PIN</button>
+      <button id="btnWipe" class="danger" type="button">🧹 Bonifica RAM</button>
+    </div>
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel">In attesa…</div>
+    </div>
+    <div class="note">CryptoKey con <code>extractable: false</code>. Tutto in RAM locale. Bonifica a fine lavoro.</div>
+  </div>
+</details>
+
+<details class="sec" open>
+  <summary><span class="sum-left"><span class="badge-step">STEP 3</span> Risultati &amp; Integrita</span></summary>
+  <div class="sec-body">
+    <div class="stats">
+      <div class="stat"><div class="k">Bunker</div><div class="v n" id="stBunker">0</div></div>
+      <div class="stat"><div class="k">Decifrati OK</div><div class="v" id="stDecrypted">0</div></div>
+      <div class="stat"><div class="k">UserCache</div><div class="v n" id="stUserCache">0</div></div>
+      <div class="stat"><div class="k">Hash OK</div><div class="v" id="stHashOk">0</div></div>
+      <div class="stat"><div class="k">Errori</div><div class="v err" id="stErr">0</div></div>
+      <div class="stat"><div class="k">Byte totali</div><div class="v n" id="stBytes">0</div></div>
+    </div>
+    <div class="toolbar">
+      <input type="search" id="filterSearch" placeholder="Filtra path…" autocomplete="off">
+      <select id="filterStore"><option value="all">Tutti gli store</option><option value="Bunker">Bunker</option><option value="UserCache">UserCache</option></select>
+      <select id="filterStatus"><option value="all">Tutti gli stati</option><option value="OK">OK / HASH_OK</option><option value="WARN">HASH_MISMATCH</option><option value="NOHASH">Non verificati</option><option value="ERR">Errori</option></select>
+      <select id="filterMime"><option value="all">Tutti i MIME</option></select>
+      <button id="btnSelectAll" class="ghost sm" type="button">☑ Visibili</button>
+      <button id="btnSelectNone" class="ghost sm" type="button">☐ No</button>
+    </div>
+    <div class="row">
+      <button id="btnDownloadAll" class="emerald" type="button" disabled>💾 JSON completo</button>
+      <button id="btnDownloadSelected" class="violet" type="button" disabled>📦 ZIP selezionati</button>
+      <button id="btnDownloadReport" class="ghost" type="button" disabled>📑 Report forense</button>
+      <button id="btnDownloadCsv" class="ghost" type="button" disabled>📊 CSV</button>
+    </div>
+    <label class="check"><input type="checkbox" id="allowUntrusted"> Consenti il download di file con HASH_MISMATCH (possibile manomissione)</label>
+    <div class="table-scroll mt">
+      <table>
+        <thead><tr>
+          <th class="chk-col"><input type="checkbox" id="chkMaster" title="Seleziona visibili"></th>
+          <th>Store</th><th>Path</th><th>MIME</th><th>Stato</th><th>Size</th><th>Azioni</th>
+        </tr></thead>
+        <tbody id="rowsBody"><tr class="empty-row"><td colspan="7">Carica un dump e sblocca con il PIN per vedere i risultati.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</details>
+
+<details class="sec">
+  <summary><span class="sum-left"><span class="badge-step">LOG</span> Telemetria locale</span></summary>
+  <div class="sec-body">
+    <div class="row logbar">
+      <button id="btnClearLog" class="danger sm" type="button">🗑️ Pulisci</button>
+      <button id="btnExportLog" class="ghost sm" type="button">📤 .txt</button>
+      <button id="btnCopyLog" class="ghost sm" type="button">📋 Copia</button>
+    </div>
+    <div class="log" id="logBox">[READY] Zero-Trust attivo · CSP connect-src 'none' · in attesa di dump…</div>
+  </div>
+</details>
+</main>
+
+<footer>PANZER Break-Glass v2.2 · EUPL v1.2 · Nessun dato lascia il dispositivo · Bonifica RAM dopo l'uso</footer>
+<div class="toast-host" id="toastHost"></div>
+
+<script>
+(()=>{
+'use strict';
+if(window.top!==window.self){document.body.textContent='Apertura in frame non consentita.';return}
+const DOMAIN_TAG='PANZER_USERCACHE_SALT_V1';
+const FIXED_IV=new Uint8Array([0x50,0x41,0x4E,0x5A,0x45,0x52,0x55,0x53,0x52,0x53,0x4C,0x54]);
+const SCHEMA_ID='panzer-vault-dump-v1';
+const MAX_LOG_LINES=800;
+let currentDump=null,rawMasterBuf=null,masterCryptoKey=null,recoveredItems=[],reportLog=[],selectedSet=new Set();
+let filterState={search:'',store:'all',status:'all',mime:'all'},busy=false;
+const $=id=>document.getElementById(id);
+
+function toast(msg,kind=''){
+  const el=document.createElement('div');
+  el.className='toast'+(kind?' '+kind:'');
+  el.textContent=msg;
+  $('toastHost').appendChild(el);
+  setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),300)},3200);
+}
+function setStep(n){
+  for(let i=1;i<=4;i++){
+    const el=$('step'+i),sep=$('sep'+i);
+    el.classList.remove('active','done');el.style.opacity='';
+    if(sep)sep.classList.remove('done');
+    if(i<n){el.classList.add('done');if(sep)sep.classList.add('done')}
+    else if(i===n)el.classList.add('active');
+  }
+}
+function log(msg){
+  const ts=new Date().toISOString().slice(11,19);
+  const box=$('logBox');
+  const lines=box.textContent.split('\n');
+  if(lines.length>MAX_LOG_LINES)box.textContent=lines.slice(-Math.floor(MAX_LOG_LINES*.7)).join('\n');
+  box.textContent+=`\n[${ts}] ${msg}`;
+  box.scrollTop=box.scrollHeight;
+}
+function clearLog(){$('logBox').textContent=`[${new Date().toISOString().slice(11,19)}] Log ripulito.`}
+function setRamStatus(label,kind=''){$('ramLabel').textContent=label;$('ramDot').className='dot'+(kind?' '+kind:'')}
+function setBusy(on,label){
+  busy=on;
+  if(on){$('progressWrap').classList.add('active');$('progressLabel').textContent=label||'Elaborazione…';setRamStatus(label||'busy','busy')}
+  else{$('progressWrap').classList.remove('active');$('progressFill').style.width='0%'}
+}
+function setProgress(pct,label){$('progressFill').style.width=Math.min(100,Math.max(0,pct))+'%';if(label)$('progressLabel').textContent=label}
+function toBytes(val){
+  if(!val)return new Uint8Array(0);
+  if(Array.isArray(val))return new Uint8Array(val);
+  if(val instanceof Uint8Array)return val;
+  if(val instanceof ArrayBuffer)return new Uint8Array(val);
+  try{const bin=atob(val);const out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out}catch(_){return new Uint8Array(0)}
+}
+function toBase64(bytes){
+  if(!bytes)return null;
+  let arr=bytes instanceof ArrayBuffer?new Uint8Array(bytes):ArrayBuffer.isView(bytes)?new Uint8Array(bytes.buffer,bytes.byteOffset,bytes.byteLength):new Uint8Array(bytes);
+  let bin='';for(let i=0;i<arr.length;i+=0x8000)bin+=String.fromCharCode.apply(null,arr.subarray(i,i+0x8000));
+  return btoa(bin);
+}
+function toHex(buf){return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('')}
+function formatBytes(n){if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';return(n/1048576).toFixed(2)+' MB'}
+function detectMimeFromBytes(bytes){
+  if(!bytes||bytes.length<4)return null;
+  if(bytes[0]===0x25&&bytes[1]===0x50&&bytes[2]===0x44&&bytes[3]===0x46)return 'application/pdf';
+  if(bytes.length>=8&&bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4e&&bytes[3]===0x47)return 'image/png';
+  if(bytes[0]===0xff&&bytes[1]===0xd8&&bytes[2]===0xff)return 'image/jpeg';
+  if(bytes.length>=6&&bytes[0]===0x47&&bytes[1]===0x49&&bytes[2]===0x46&&bytes[3]===0x38)return 'image/gif';
+  if(bytes.length>=12&&bytes[0]===0x52&&bytes[1]===0x49&&bytes[2]===0x46&&bytes[3]===0x46&&bytes[8]===0x57)return 'image/webp';
+  if(bytes[0]===0x50&&bytes[1]===0x4b&&bytes[2]===0x03&&bytes[3]===0x04)return 'application/zip';
+  if(bytes.length>=12&&bytes[4]===0x66&&bytes[5]===0x74&&bytes[6]===0x79&&bytes[7]===0x70)return 'video/mp4';
+  const text=new TextDecoder('utf-8',{fatal:false}).decode(bytes.subarray(0,Math.min(bytes.length,512))).trimStart();
+  if(text.startsWith('<svg')||(text.startsWith('<?xml')&&text.includes('<svg')))return 'image/svg+xml';
+  if(/^<!doctype html|^<html/i.test(text))return 'text/html';
+  if(text.startsWith('{')||text.startsWith('[')){try{JSON.parse(new TextDecoder('utf-8',{fatal:false}).decode(bytes));return 'application/json'}catch(_){}}
+  if(/^[\x09\x0A\x0D\x20-\x7E\u00A0-\uFFFF]+$/.test(text.slice(0,200)))return 'text/plain';
+  return null;
+}
+function inferMimeFromPath(path){
+  if(!path)return null;
+  const c=String(path).split('?')[0].toLowerCase();
+  const m={'.pdf':'application/pdf','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.gif':'image/gif','.webp':'image/webp','.svg':'image/svg+xml','.html':'text/html','.htm':'text/html','.js':'application/javascript','.css':'text/css','.json':'application/json','.txt':'text/plain','.csv':'text/csv','.mp4':'video/mp4'};
+  for(const[e,mime]of Object.entries(m))if(c.endsWith(e))return mime;
+  return null;
+}
+function mimeToExtension(mime){
+  const m={'application/pdf':'.pdf','image/png':'.png','image/jpeg':'.jpg','image/gif':'.gif','image/webp':'.webp','image/svg+xml':'.svg','text/html':'.html','application/javascript':'.js','text/css':'.css','application/json':'.json','application/zip':'.zip','video/mp4':'.mp4','text/plain':'.txt','text/csv':'.csv'};
+  return m[mime]||'.bin';
+}
+function resolveItemMime(h,bytes,path){
+  const ch=h?String(h).split(';')[0].trim().toLowerCase():'';
+  const magic=detectMimeFromBytes(bytes),pm=inferMimeFromPath(path);
+  if(magic)return magic;if(ch&&ch!=='application/octet-stream')return ch;if(pm)return pm;return ch||'application/octet-stream';
+}
+const ACTIVE_EXT=/\.(html?|xhtml|xht|svgz?|xml|m?js|cjs|pdf\.exe|exe|msi|bat|cmd|com|scr|ps1|vbs|jse|wsf|hta|jar|sh|lnk|url|apk|app|dmg|docm|xlsm|pptm)$/i;
+function safeSegment(seg){
+  let n=String(seg).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/[<>:"\/\\|?*]/g,'_').replace(/^\.+/,'_').replace(/[. ]+$/,'').slice(-120);
+  if(/^(con|prn|aux|nul|com\d|lpt\d)(\.|$)/i.test(n))n='_'+n;
+  return n||'asset';
+}
+function buildDownloadFilename(path,mime){
+  let name=safeSegment(String(path||'asset').split('?')[0].split('/').filter(Boolean).pop()||'asset');
+  const ext=mimeToExtension(mime),lower=name.toLowerCase();
+  if(ext!=='.bin'&&!lower.endsWith(ext)&&!(ext==='.jpg'&&lower.endsWith('.jpeg')))name+=ext;
+  return ACTIVE_EXT.test(name)?name+'.quarantine':name;
+}
+function zipPath(item){
+  const dirs=String(item.path||'').split('?')[0].split(/[\/\\]/).filter(p=>p&&p!=='.'&&p!=='..');
+  dirs.pop();
+  return[item.store,...dirs.map(safeSegment),buildDownloadFilename(item.path,item.mime)].join('/');
+}
+function canExport(item){return!!(item&&item.bytes)&&(item.status!=='HASH_MISMATCH'||$('allowUntrusted').checked)}
+function zeroize(buf){try{if(!buf)return;if(buf instanceof ArrayBuffer)new Uint8Array(buf).fill(0);else if(ArrayBuffer.isView(buf))new Uint8Array(buf.buffer,buf.byteOffset,buf.byteLength).fill(0);else if(buf instanceof Uint8Array)buf.fill(0)}catch(_){}}
+function wipeRam(){
+  zeroize(rawMasterBuf);rawMasterBuf=null;masterCryptoKey=null;
+  for(const item of recoveredItems)if(item.bytes)zeroize(item.bytes);
+  recoveredItems=[];reportLog=[];selectedSet.clear();
+  currentDump=null;$('dumpFile').value='';$('allowUntrusted').checked=false;
+  $('dumpMeta').textContent='Nessun dump caricato.';$('dropzone').classList.remove('has-file');
+  $('btnUnlock').disabled=true;$('btnValidateDump').disabled=true;$('pinInput').type='password';
+  $('pinInput').value='';updatePinStrength('');
+  setRamStatus('RAM sterile','');setStep(1);
+  ['btnDownloadAll','btnDownloadSelected','btnDownloadReport','btnDownloadCsv'].forEach(id=>$(id).disabled=true);
+  ['stBunker','stDecrypted','stUserCache','stHashOk','stErr'].forEach(id=>$(id).textContent='0');
+  $('stBytes').textContent='0';
+  $('rowsBody').innerHTML='<tr class="empty-row"><td colspan="7">RAM bonificata — nessun buffer in memoria.</td></tr>';
+  $('filterMime').innerHTML='<option value="all">Tutti i MIME</option>';
+  log('Bonifica RAM completata.');toast('RAM bonificata','ok');
+}
+async function deriveKekFromPin(pinBytes,saltBytes,iterations){
+  const baseKey=await crypto.subtle.importKey('raw',pinBytes,'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:saltBytes,iterations,hash:'SHA-256'},baseKey,{name:'AES-GCM',length:256},false,['decrypt']);
+}
+async function computeUserCacheHash(bytes,headers={},path=''){
+  const pd=await crypto.subtle.digest('SHA-256',bytes);const payloadHex=toHex(pd);zeroize(pd);
+  let vaultSaltHex='';
+  if(masterCryptoKey){
+    const db=new TextEncoder().encode(DOMAIN_TAG);
+    const enc=await crypto.subtle.encrypt({name:'AES-GCM',iv:FIXED_IV},masterCryptoKey,db);
+    zeroize(db);vaultSaltHex=toHex(enc);zeroize(enc);
+  }
+  const mime=(headers['Content-Type']||headers['content-type']||'').toLowerCase();
+  const date=headers['X-PWA-Date']||headers['x-pwa-date']||'';
+  const lastMod=headers['X-PWA-LastMod']||headers['x-pwa-lastmod']||'';
+  const canon=new TextEncoder().encode([payloadHex,path,mime,date,lastMod,vaultSaltHex].join('|'));
+  const fd=await crypto.subtle.digest('SHA-256',canon);zeroize(canon);
+  const hex=toHex(fd);zeroize(fd);return hex;
+}
+function constantTimeEqualHex(a,b){
+  if(!a||!b||a.length!==b.length)return false;
+  const la=a.toLowerCase(),lb=b.toLowerCase();let diff=0;
+  for(let i=0;i<la.length;i++)diff|=la.charCodeAt(i)^lb.charCodeAt(i);
+  return diff===0;
+}
+function downloadBlob(blob,filename){
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+function downloadJson(obj,filename){downloadBlob(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),filename)}
+function downloadItem(idx){
+  const item=recoveredItems[idx];if(!item||!item.bytes)return;
+  if(!canExport(item)){toast('Bloccato: hash non corrispondente','err');return}
+  downloadBlob(new Blob([item.bytes],{type:'application/octet-stream'}),buildDownloadFilename(item.path,item.mime));
+}
+function crc32(buf){
+  let c=0xffffffff;
+  const table=crc32._t||(crc32._t=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);t[n]=c}return t})());
+  for(let i=0;i<buf.length;i++)c=table[(c^buf[i])&0xff]^(c>>>8);
+  return(c^0xffffffff)>>>0;
+}
+function buildZip(files){
+  const enc=new TextEncoder();const localParts=[],centralParts=[];let offset=0;
+  for(const f of files){
+    const nameBytes=enc.encode(f.name);const data=f.data;const crc=crc32(data);
+    const local=new Uint8Array(30+nameBytes.length+data.length);const dv=new DataView(local.buffer);
+    dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0x0800,true);dv.setUint32(14,crc,true);
+    dv.setUint32(18,data.length,true);dv.setUint32(22,data.length,true);dv.setUint16(26,nameBytes.length,true);
+    local.set(nameBytes,30);local.set(data,30+nameBytes.length);localParts.push(local);
+    const central=new Uint8Array(46+nameBytes.length);const cdv=new DataView(central.buffer);
+    cdv.setUint32(0,0x02014b50,true);cdv.setUint16(4,20,true);cdv.setUint16(6,20,true);cdv.setUint16(8,0x0800,true);
+    cdv.setUint32(16,crc,true);cdv.setUint32(20,data.length,true);cdv.setUint32(24,data.length,true);
+    cdv.setUint16(28,nameBytes.length,true);cdv.setUint32(42,offset,true);
+    central.set(nameBytes,46);centralParts.push(central);offset+=local.length;
+  }
+  const centralSize=centralParts.reduce((s,p)=>s+p.length,0);
+  const end=new Uint8Array(22);const edv=new DataView(end.buffer);
+  edv.setUint32(0,0x06054b50,true);edv.setUint16(8,files.length,true);edv.setUint16(10,files.length,true);
+  edv.setUint32(12,centralSize,true);edv.setUint32(16,offset,true);
+  const out=new Uint8Array(offset+centralSize+22);let pos=0;
+  for(const p of localParts){out.set(p,pos);pos+=p.length}
+  for(const p of centralParts){out.set(p,pos);pos+=p.length}
+  out.set(end,pos);return out;
+}
+function validateDump(dump){
+  const issues=[];
+  if(!dump||typeof dump!=='object'){issues.push('Dump non valido.');return issues}
+  if(dump.schema&&dump.schema!==SCHEMA_ID)issues.push(`Schema inatteso: "${dump.schema}".`);
+  if(!dump.vault)issues.push('Campo vault mancante.');
+  else{
+    if(!dump.vault.vault_salt)issues.push('vault_salt mancante.');
+    if(!dump.vault.wrapped_master_key)issues.push('wrapped_master_key mancante.');
+    else if(toBytes(dump.vault.wrapped_master_key).length<=12)issues.push('wrapped_master_key troppo corto.');
+  }
+  if(dump.kdf?.iterations&&dump.kdf.iterations<10000)issues.push(`Iterazioni basse (${dump.kdf.iterations}).`);
+  const b=Array.isArray(dump.bunker)?dump.bunker.length:0,u=Array.isArray(dump.userCache)?dump.userCache.length:0;
+  if(b===0&&u===0)issues.push('Nessuna voce Bunker/UserCache.');
+  return issues;
+}
+function applyDumpMeta(dump,sourceLabel){
+  const bCount=(dump.bunker||[]).length,uCount=(dump.userCache||[]).length;
+  const hasSalt=!!(dump.vault&&dump.vault.vault_salt),hasWrap=!!(dump.vault&&dump.vault.wrapped_master_key);
+  const meta=$('dumpMeta');
+  meta.textContent=[sourceLabel,'Bunker '+bCount,'UserCache '+uCount,'salt '+(hasSalt?'OK':'NO'),'key '+(hasWrap?'OK':'NO'),'iter '+(Number(dump.kdf?.iterations)||'—'),String(dump.createdAt||'').slice(0,40),String(dump.origin||'').slice(0,120)].filter(Boolean).join(' · ');
+  $('dropzone').classList.add('has-file');
+}
+async function buildDeviceSnapshot(){
+  const dbName=($('dbNameInput').value||'PWA_Vault').trim();
+  const storeName=($('storeNameInput').value||'keys').trim();
+  const bunkerName=($('bunkerCacheInput').value||'PA_PANZER_ENGINE_v7.9.66').trim();
+  const userCacheName=($('userCacheInput').value||'user_PA_PANZER_ENGINE_v7.9.66').trim();
+  const iterations=Number($('iterInput').value)||900000;
+  if(!('indexedDB' in window))throw new Error('IndexedDB non disponibile.');
+  const db=await new Promise((res,rej)=>{const req=indexedDB.open(dbName);req.onupgradeneeded=()=>req.transaction.abort();req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error||new Error('IDB fail'))});
+  const getKey=k=>new Promise(res=>{
+    if(!db.objectStoreNames.contains(storeName))return res(null);
+    const tx=db.transaction(storeName,'readonly');const q=tx.objectStore(storeName).get(k);
+    q.onsuccess=()=>res(q.result);q.onerror=()=>res(null);
+  });
+  const dumpCache=async name=>{
+    if(!('caches' in window)||!(await caches.has(name)))return[];
+    const cache=await caches.open(name);const reqs=await cache.keys();const out=[];
+    for(const req of reqs){
+      const resp=await cache.match(req);if(!resp)continue;
+      const buf=await resp.arrayBuffer();const headers={};
+      resp.headers.forEach((v,k)=>{headers[k]=v});
+      out.push({path:new URL(req.url).pathname,headers,bodyBase64:toBase64(buf)});
+    }
+    return out;
+  };
+  const vaultSalt=await getKey('vault_salt'),wrappedMaster=await getKey('wrapped_master_key');
+  const bunker=await dumpCache(bunkerName),userCache=await dumpCache(userCacheName);
+  db.close();
+  return{schema:SCHEMA_ID,coreVersion:'v7.9.66+',origin:window.location.origin,createdAt:new Date().toISOString(),
+    kdf:{algorithm:'PBKDF2-SHA256',iterations},
+    vault:{vault_salt:toBase64(vaultSalt),wrapped_master_key:toBase64(wrappedMaster)},bunker,userCache};
+}
+function itemMatchesFilter(item){
+  if(filterState.store!=='all'&&item.store!==filterState.store)return false;
+  if(filterState.mime!=='all'&&item.mime!==filterState.mime)return false;
+  if(filterState.status!=='all'){
+    const st=item.status||'';
+    if(filterState.status==='OK'&&!(st==='OK'||st==='HASH_OK'))return false;
+    if(filterState.status==='WARN'&&st!=='HASH_MISMATCH')return false;
+    if(filterState.status==='NOHASH'&&st!=='NO_HASH')return false;
+    if(filterState.status==='ERR'&&!st.startsWith('ERR'))return false;
+  }
+  if(filterState.search&&!String(item.path||'').toLowerCase().includes(filterState.search.toLowerCase()))return false;
+  return true;
+}
+function renderTable(){
+  const body=$('rowsBody');body.innerHTML='';
+  const visible=recoveredItems.filter(itemMatchesFilter);
+  if(!recoveredItems.length){body.innerHTML='<tr class="empty-row"><td colspan="7">Nessun elemento recuperato.</td></tr>';return}
+  if(!visible.length){body.innerHTML='<tr class="empty-row"><td colspan="7">Nessun risultato con i filtri attuali.</td></tr>';return}
+  for(const item of visible){
+    const tr=document.createElement('tr');const idx=item.idx;
+    const tdChk=document.createElement('td');tdChk.className='chk-col';
+    if(canExport(item)){
+      const chk=document.createElement('input');chk.type='checkbox';chk.checked=selectedSet.has(idx);
+      chk.addEventListener('change',()=>{if(chk.checked)selectedSet.add(idx);else selectedSet.delete(idx);updateSelectionButtons()});
+      tdChk.appendChild(chk);
+    }
+    const tdStore=document.createElement('td');tdStore.className='col-meta';const sb=document.createElement('span');const isB=item.store==='Bunker';
+    sb.className='store '+(isB?'store-bunker':'store-user');sb.textContent=item.store;tdStore.appendChild(sb);tr.className=isB?'row-bunker':'row-user';
+    const tdPath=document.createElement('td');tdPath.className='col-path';
+    const code=document.createElement('code');code.textContent=item.path;tdPath.appendChild(code);
+    const tdMime=document.createElement('td');tdMime.className='col-meta';tdMime.textContent=item.mime||'—';
+    const tdStatus=document.createElement('td');tdStatus.className='col-meta';
+    const badge=document.createElement('span');const st=item.status||'OK';
+    let bc='b-ok';if(st==='HASH_MISMATCH')bc='b-warn';else if(st.startsWith('ERR'))bc='b-err';else if(st==='NO_HASH')bc='b-info';
+    badge.className=`badge ${bc}`;badge.textContent=st;tdStatus.appendChild(badge);
+    const tdSize=document.createElement('td');tdSize.className='col-meta';tdSize.textContent=item.bytes?formatBytes(item.bytes.length):'—';
+    const tdAction=document.createElement('td');tdAction.className='col-action';
+    if(canExport(item)){
+      const btnDl=document.createElement('button');btnDl.type='button';btnDl.className='sm';btnDl.textContent='Scarica';
+      btnDl.addEventListener('click',()=>downloadItem(idx));
+      tdAction.append(btnDl);
+    }else tdAction.textContent=item.bytes?'Bloccato':'—';
+    tr.append(tdChk,tdStore,tdPath,tdMime,tdStatus,tdSize,tdAction);body.appendChild(tr);
+  }
+}
+function updateSelectionButtons(){$('btnDownloadSelected').disabled=selectedSet.size===0}
+function rebuildMimeFilter(){
+  const mimes=new Set();for(const it of recoveredItems)if(it.mime)mimes.add(it.mime);
+  const sel=$('filterMime');const current=sel.value;
+  sel.innerHTML='<option value="all">Tutti i MIME</option>';
+  [...mimes].sort().forEach(m=>{const opt=document.createElement('option');opt.value=m;opt.textContent=m;sel.appendChild(opt)});
+  if([...mimes].includes(current))sel.value=current;
+}
+function updatePinStrength(pin){
+  const fill=$('pinStrength');const len=pin.length;
+  let pct=0,color='#f87171';
+  if(len>=8){pct=25;color='#f87171'}if(len>=12){pct=50;color='#d29922'}
+  if(len>=16){pct=75;color='#2ea043'}if(len>=24){pct=100;color='#58a6ff'}
+  if(len===0)pct=0;fill.style.width=pct+'%';fill.style.background=color;
+}
+
+const dz=$('dropzone');
+dz.addEventListener('click',()=>$('dumpFile').click());
+dz.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')$('dumpFile').click()});
+['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('dragover')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('dragover')}));
+dz.addEventListener('drop',async e=>{const f=e.dataTransfer?.files?.[0];if(f)await loadDumpFile(f)});
+$('dumpFile').addEventListener('change',async e=>{const f=e.target.files?.[0];if(f)await loadDumpFile(f)});
+
+async function loadDumpFile(file){
+  try{
+    const dump=JSON.parse(await file.text());currentDump=dump;
+    if(dump?.kdf?.iterations)$('iterInput').value=Number(dump.kdf.iterations)||900000;
+    $('btnUnlock').disabled=false;$('btnValidateDump').disabled=false;
+    applyDumpMeta(dump,file.name);setStep(2);
+    const issues=validateDump(dump);
+    if(issues.length){log(`Dump con avvisi: ${issues.join(' | ')}`);toast('Dump caricato con avvisi','warn')}
+    else{log(`Dump OK: ${file.name}`);toast('Dump caricato','ok')}
+  }catch(err){
+    log(`ERRORE: ${err.message}`);toast('Errore parsing dump','err');
+    currentDump=null;$('btnUnlock').disabled=true;$('btnValidateDump').disabled=true;
+  }
+}
+
+$('btnValidateDump').addEventListener('click',()=>{
+  if(!currentDump)return;
+  const issues=validateDump(currentDump);
+  if(!issues.length){log('Schema OK.');toast('Schema valido','ok')}
+  else{issues.forEach(i=>log(`VALIDAZIONE: ${i}`));toast('Problemi di schema','warn')}
+});
+
+$('btnDeviceDump').addEventListener('click',async()=>{
+  if(busy)return;
+  try{
+    setBusy(true,'Dump dispositivo…');setProgress(20,'IndexedDB…');
+    const snap=await buildDeviceSnapshot();setProgress(90,'Serializzazione…');
+    currentDump=snap;$('btnUnlock').disabled=false;$('btnValidateDump').disabled=false;
+    applyDumpMeta(snap,'dump dispositivo');setStep(2);
+    downloadJson(snap,'panzer_vault_dump_device.json');
+    log(`Dump OK: Bunker=${snap.bunker.length}, UserCache=${snap.userCache.length}`);
+    toast('Dump scaricato','ok');setProgress(100,'Completato');
+  }catch(err){log(`ERRORE dump: ${err.message}`);toast('Dump fallito — stessa origin?','err')}
+  finally{setBusy(false)}
+});
+
+$('btnTemplate').addEventListener('click',()=>{
+  downloadJson({schema:SCHEMA_ID,coreVersion:'v7.9.66+',kdf:{algorithm:'PBKDF2-SHA256',iterations:900000},
+    vault:{vault_salt:'<BASE64_16B>',wrapped_master_key:'<BASE64_IV_PLUS_CT>'},
+    bunker:[{path:'/index.html',headers:{'Content-Type':'text/html','X-PWA-Encrypted':'true'},bodyBase64:'<BASE64>'}],
+    userCache:[{path:'/assets/logo.png',headers:{'Content-Type':'image/png','X-PWA-Hash':'<HEX>'},bodyBase64:'<BASE64>'}]
+  },'panzer_vault_dump_schema.json');
+  toast('Schema scaricato','ok');
+});
+
+$('btnExportSnippet').addEventListener('click',async()=>{
+  const snip=`window.PANZER_exportVaultSnapshot=async function(opts={}){const dbName=opts.dbName||'PWA_Vault',storeName=opts.storeName||'keys',bunkerName=opts.bunkerName||'PA_PANZER_ENGINE_v7.9.66',userCacheName=opts.userCacheName||'user_PA_PANZER_ENGINE_v7.9.66';const toB64=v=>{if(!v)return null;const b=v instanceof ArrayBuffer?new Uint8Array(v):(ArrayBuffer.isView(v)?new Uint8Array(v.buffer,v.byteOffset,v.byteLength):new Uint8Array(0));let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)};const db=await new Promise((res,rej)=>{const r=indexedDB.open(dbName);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});const getKey=k=>new Promise(res=>{if(!db.objectStoreNames.contains(storeName))return res(null);const tx=db.transaction(storeName,'readonly');const q=tx.objectStore(storeName).get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>res(null)});const dumpCache=async name=>{if(!('caches' in window)||!(await caches.has(name)))return[];const c=await caches.open(name);const keys=await c.keys();const out=[];for(const req of keys){const resp=await c.match(req);if(!resp)continue;const buf=await resp.arrayBuffer();const headers={};resp.headers.forEach((v,k)=>headers[k]=v);out.push({path:new URL(req.url).pathname,headers,bodyBase64:toB64(buf)})}return out};return{schema:'panzer-vault-dump-v1',createdAt:new Date().toISOString(),kdf:{algorithm:'PBKDF2-SHA256',iterations:opts.iterations||900000},vault:{vault_salt:toB64(await getKey('vault_salt')),wrapped_master_key:toB64(await getKey('wrapped_master_key'))},bunker:await dumpCache(bunkerName),userCache:await dumpCache(userCacheName)}};`;
+  try{await navigator.clipboard.writeText(snip);toast('Snippet copiato','ok');log('Snippet copiato.')}
+  catch(_){toast('Copia manuale necessaria','warn')}
+});
+
+$('btnShowPin').addEventListener('click',()=>{const inp=$('pinInput');inp.type=inp.type==='password'?'text':'password'});
+$('pinInput').addEventListener('input',e=>updatePinStrength(e.target.value));
+
+$('btnUnlock').addEventListener('click',async()=>{
+  if(!currentDump||busy)return;
+  const pin=$('pinInput').value;const iterations=Number($('iterInput').value)||900000;
+  if(!Number.isInteger(iterations)||iterations<10000||iterations>10000000){toast('Iterazioni fuori intervallo (10.000 - 10.000.000)','err');return}
+  const pinBytes=new TextEncoder().encode(pin);
+  for(const item of recoveredItems)zeroize(item.bytes);
+  recoveredItems=[];reportLog=[];selectedSet.clear();
+  let decryptedOk=0,hashOk=0,errCount=0,totalBytes=0;
+  try{
+    setBusy(true,'Unwrap…');setProgress(5,'Validazione…');setStep(3);
+    const saltBytes=toBytes(currentDump.vault?.vault_salt);
+    const wrappedBytes=toBytes(currentDump.vault?.wrapped_master_key);
+    if(saltBytes.length<8||wrappedBytes.length<=12)throw new Error('Materiale vault mancante/invalido.');
+    setProgress(15,`PBKDF2 (${iterations})…`);
+    const kek=await deriveKekFromPin(pinBytes,saltBytes,iterations);
+    setProgress(35,'AES-GCM unwrap…');
+    rawMasterBuf=await crypto.subtle.decrypt({name:'AES-GCM',iv:wrappedBytes.subarray(0,12)},kek,wrappedBytes.subarray(12));
+    masterCryptoKey=await crypto.subtle.importKey('raw',rawMasterBuf,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    zeroize(rawMasterBuf);rawMasterBuf=null;$('pinInput').value='';updatePinStrength('');
+    setRamStatus('Master Key attiva','ok');log('Master Key in RAM (extractable:false).');
+    const bunker=Array.isArray(currentDump.bunker)?currentDump.bunker:[];
+    const userCache=Array.isArray(currentDump.userCache)?currentDump.userCache:[];
+    const total=bunker.length+userCache.length;let done=0;
+    for(const entry of bunker){
+      const path=entry.path||'(senza path)';const headers=entry.headers||{};
+      const headerMime=headers['Content-Type']||headers['content-type']||'';
+      const isEnc=String(headers['X-PWA-Encrypted']||headers['x-pwa-encrypted']||'').toLowerCase()==='true';
+      const raw=toBytes(entry.bodyBase64);
+      try{
+        let plainBytes;
+        if(isEnc){
+          if(raw.length<=12)throw new Error('Payload troppo corto');
+          const dec=await crypto.subtle.decrypt({name:'AES-GCM',iv:raw.subarray(0,12)},masterCryptoKey,raw.subarray(12));
+          plainBytes=new Uint8Array(dec);
+        }else plainBytes=raw;
+        const mime=resolveItemMime(headerMime,plainBytes,path);
+        const st=isEnc?'OK':'NO_HASH';if(isEnc)decryptedOk++;totalBytes+=plainBytes.length;
+        const idx=recoveredItems.length;
+        recoveredItems.push({store:'Bunker',path,mime,encrypted:isEnc,bytes:plainBytes,status:st,idx});
+        reportLog.push({store:'Bunker',path,mime,status:st,encrypted:isEnc,bytes:plainBytes.length});
+      }catch(err){
+        errCount++;const idx=recoveredItems.length;
+        recoveredItems.push({store:'Bunker',path,mime:resolveItemMime(headerMime,null,path),encrypted:isEnc,bytes:null,status:`ERR: ${err.message}`,idx});
+        reportLog.push({store:'Bunker',path,status:'ERR',error:err.message});
+      }
+      done++;setProgress(35+(done/Math.max(total,1))*55,`Bunker ${done}/${total}`);
+    }
+    for(const entry of userCache){
+      const path=entry.path||'(senza path)';const headers=entry.headers||{};
+      const headerMime=headers['Content-Type']||headers['content-type']||'';
+      const expectedHash=headers['X-PWA-Hash']||headers['x-pwa-hash']||'';
+      const raw=toBytes(entry.bodyBase64);let statusText='NO_HASH';
+      if(expectedHash){
+        const computed=await computeUserCacheHash(raw,headers,path);
+        if(constantTimeEqualHex(computed,expectedHash)){hashOk++;statusText='HASH_OK'}
+        else{errCount++;statusText='HASH_MISMATCH'}
+      }
+      const mime=resolveItemMime(headerMime,raw,path);totalBytes+=raw.length;
+      const idx=recoveredItems.length;
+      recoveredItems.push({store:'UserCache',path,mime,encrypted:false,bytes:raw,status:statusText,idx});
+      reportLog.push({store:'UserCache',path,mime,status:statusText,bytes:raw.length});
+      done++;setProgress(35+(done/Math.max(total,1))*55,`UserCache ${done}/${total}`);
+    }
+    $('stBunker').textContent=String(bunker.length);$('stDecrypted').textContent=String(decryptedOk);
+    $('stUserCache').textContent=String(userCache.length);$('stHashOk').textContent=String(hashOk);
+    $('stErr').textContent=String(errCount);$('stBytes').textContent=formatBytes(totalBytes);
+    $('btnDownloadAll').disabled=recoveredItems.filter(i=>i.bytes).length===0;
+    $('btnDownloadReport').disabled=reportLog.length===0;$('btnDownloadCsv').disabled=reportLog.length===0;
+    rebuildMimeFilter();renderTable();setStep(4);setProgress(100,'Completato');
+    log(`Estrazione: Bunker ${decryptedOk}/${bunker.length}, Hash OK ${hashOk}, Errori ${errCount}, ${formatBytes(totalBytes)}`);
+    toast(`Estratti ${decryptedOk+userCache.length} elementi`,'ok');
+  }catch(err){
+    errCount++;$('stErr').textContent=String(errCount);setRamStatus('Errore unwrap','err');
+    log(`FALLIMENTO: ${err.message}`);toast('Unwrap fallito — PIN o dump errati?','err');
+    zeroize(rawMasterBuf);rawMasterBuf=null;masterCryptoKey=null;
+  }finally{zeroize(pinBytes);setBusy(false)}
+});
+
+$('filterSearch').addEventListener('input',e=>{filterState.search=e.target.value.trim();renderTable()});
+$('filterStore').addEventListener('change',e=>{filterState.store=e.target.value;renderTable()});
+$('filterStatus').addEventListener('change',e=>{filterState.status=e.target.value;renderTable()});
+$('filterMime').addEventListener('change',e=>{filterState.mime=e.target.value;renderTable()});
+$('btnSelectAll').addEventListener('click',()=>{recoveredItems.filter(itemMatchesFilter).forEach(it=>{if(canExport(it))selectedSet.add(it.idx)});renderTable();updateSelectionButtons()});
+$('btnSelectNone').addEventListener('click',()=>{selectedSet.clear();renderTable();updateSelectionButtons()});
+$('chkMaster').addEventListener('change',e=>{
+  if(e.target.checked)recoveredItems.filter(itemMatchesFilter).forEach(it=>{if(canExport(it))selectedSet.add(it.idx)});
+  else selectedSet.clear();renderTable();updateSelectionButtons();
+});
+
+$('btnDownloadAll').addEventListener('click',()=>{
+  downloadJson({schema:'panzer-recovered-bundle-v1',extractedAt:new Date().toISOString(),toolVersion:'2.2.0',
+    items:recoveredItems.filter(canExport).map(it=>({store:it.store,path:it.path,mime:it.mime,encrypted:it.encrypted,status:it.status||'OK',bytes:it.bytes.length,dataBase64:toBase64(it.bytes)}))
+  },'panzer_recovered_bundle.json');
+  toast('JSON esportato','ok');log('Pacchetto JSON esportato.');
+});
+$('btnDownloadSelected').addEventListener('click',()=>{
+  if(!selectedSet.size)return;
+  const files=[];const used=new Set();
+  for(const idx of selectedSet){
+    const it=recoveredItems[idx];if(!canExport(it))continue;
+    const name=zipPath(it);
+    let candidate=name,n=1;
+    while(used.has(candidate)){const parts=name.split('.');candidate=parts.length>1?parts.slice(0,-1).join('.')+`_${n}.`+parts.pop():name+`_${n}`;n++}
+    used.add(candidate);files.push({name:candidate,data:it.bytes});
+  }
+  if(!files.length)return;
+  downloadBlob(new Blob([buildZip(files)],{type:'application/zip'}),'panzer_selected_assets.zip');
+  toast(`ZIP: ${files.length} file`,'ok');log(`ZIP: ${files.length} file.`);
+});
+$('btnDownloadReport').addEventListener('click',()=>{
+  downloadJson({schema:'panzer-forensic-report-v1',generatedAt:new Date().toISOString(),toolVersion:'2.2.0',
+    summary:{bunker:Number($('stBunker').textContent),decryptedOk:Number($('stDecrypted').textContent),userCache:Number($('stUserCache').textContent),hashOk:Number($('stHashOk').textContent),errors:Number($('stErr').textContent)},
+    entries:reportLog},'panzer_forensic_report.json');
+  toast('Report esportato','ok');
+});
+$('btnDownloadCsv').addEventListener('click',()=>{
+  const rows=[['store','path','mime','status','bytes','encrypted']];
+  for(const e of reportLog)rows.push([e.store||'',e.path||'',e.mime||'',e.status||'',String(e.bytes??''),String(e.encrypted??'')].map(c=>`"${String(c).replace(/^([=+\-@\t\r])/,"'$1").replace(/"/g,'""')}"`).join(','));
+  downloadBlob(new Blob([rows[0].join(',')+'\n'+rows.slice(1).join('\n')],{type:'text/csv;charset=utf-8'}),'panzer_manifest.csv');
+  toast('CSV esportato','ok');
+});
+$('btnClearLog').addEventListener('click',clearLog);
+$('btnExportLog').addEventListener('click',()=>{downloadBlob(new Blob([$('logBox').textContent],{type:'text/plain;charset=utf-8'}),'panzer_telemetry_log.txt');toast('Log esportato','ok')});
+$('btnCopyLog').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('logBox').textContent);toast('Log copiato','ok')}catch(_){toast('Copia non disponibile','warn')}});
+$('btnWipe').addEventListener('click',wipeRam);
+
+$('allowUntrusted').addEventListener('change',()=>{selectedSet.clear();renderTable();updateSelectionButtons()});
+let idleTimer=null;
+function armIdle(){clearTimeout(idleTimer);idleTimer=setTimeout(()=>{if(busy)return armIdle();if(currentDump||masterCryptoKey){wipeRam();log('Bonifica automatica: 5 minuti di inattività.')}},300000)}
+['pointerdown','keydown','input','scroll'].forEach(ev=>document.addEventListener(ev,armIdle,true));armIdle();
+window.addEventListener('pagehide',()=>{if(currentDump||masterCryptoKey)wipeRam()});
+function refreshNetStatus(){
+  const online=navigator.onLine;
+  $('netLabel').textContent=online?'Rete (tool offline)':'Offline';
+  $('netDot').className='dot '+(online?'warn':'ok');
+}
+window.addEventListener('online',refreshNetStatus);
+window.addEventListener('offline',refreshNetStatus);
+refreshNetStatus();
+window.addEventListener('beforeunload',e=>{if(masterCryptoKey||rawMasterBuf){e.preventDefault();e.returnValue=''}});
+setStep(1);log('v2.2 pronto · Zero-Trust · UI rifinita.');
+})();
+</script>
+</body>
+</html>

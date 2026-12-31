@@ -1,0 +1,26 @@
+{
+  "background_color": "#0d1117",
+  "dir": "auto",
+  "display": "standalone",
+  "name": "Protezione Civile Interventi",
+  "short_name": "Interventi PC",
+  "description": "Schede di intervento cifrate, anche senza rete",
+  "orientation": "any",
+  "start_url": "./index.html",
+  "scope": "./",
+  "theme_color": "#0066CC",
+  "lang": "it",
+  "id": "PROTEZIONE_CIVILE_PA",
+  "categories": [
+    "government",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

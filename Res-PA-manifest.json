@@ -1,0 +1,20 @@
+{
+  "version": "2.0.0.0",
+  "ente": "Protezione Civile",
+  "description": "Vademecum operativi",
+  "last_updated": "2026-12-31T00:00:00Z",
+  "assets": [
+    {
+      "url": "./RES_DATAS/pdf/vademecum_intervento.pdf",
+      "type": "application/pdf",
+      "size": 2036,
+      "category": "modulistica"
+    },
+    {
+      "url": "./RES_DATAS/pdf/promemoria_riservatezza.pdf",
+      "type": "application/pdf",
+      "size": 1517,
+      "category": "modulistica"
+    }
+  ]
+}

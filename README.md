@@ -1,2 +1,24 @@
-# protezione-civile-interventi
-PWA per schede di intervento di Protezione Civile: foto, GPS, firma, cifratura locale e invio anche offline. Non ufficiale. EUPL-1.2.
+# Protezione Civile Interventi
+
+PWA per volontari e caposquadra: scheda di intervento, foto, allegati, GPS, firma, PDF/ZIP e invio alla sala operativa, anche senza rete.
+
+Deriva da **Panzer-Core-Framework** di Valentino Aglianò (licenza EUPL v1.2, vedi `LICENSE`).
+Non è un'app ufficiale del Dipartimento della Protezione Civile e non sostituisce il 112 né la sala operativa.
+
+## Pubblicazione
+- Usare un sito (indirizzo) separato dalle altre app: PIN e dati sono legati all'indirizzo.
+- Serve HTTPS. L'invio richiede un server con **PHP**; su Netlify e simili funziona tutto tranne l'invio.
+- Con sito protetto da password il manifest ha già `crossorigin="use-credentials"`.
+
+## Sala operativa
+    php api/gestione.php ente "Gruppo comunale di ..."
+    php api/gestione.php agente V001 "Cognome Nome"     # codice di invio del volontario
+    php api/gestione.php ufficio sala                    # accesso a api/ufficio.php
+
+I dati ricevuti stanno nella cartella `protezione_dati`, accanto al progetto (o variabile `PROTEZIONE_DATI`).
+
+## Adattare la scheda
+Voci, criticità e mezzi sono in `js/schema.js`. Diagnostica a video: aprire l'app con `?spia`.
+
+## Versione 3
+Vedi `CHANGELOG.md`. Serve Apache con `mod_rewrite` e `AllowOverride All`, PHP con OpenSSL. La coda è cifrata con una chiave del dispositivo, non con il PIN.
