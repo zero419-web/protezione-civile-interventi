@@ -108,7 +108,7 @@ async function go(view) {
 function setLockBanner() {
     const waiting = pendingPicks.length > 0 || dirty;
     const banner = $('#lock-banner');
-    banner.hidden = unlocked;
+    banner.hidden = unlocked || !waiting;
     $('#lock-text').textContent = waiting
         ? 'Caveau chiuso: ci sono modifiche o foto in attesa. Sblocca per salvarle, non chiudere l\'app.'
         : 'Caveau chiuso: sblocca per vedere e modificare le pratiche.';
