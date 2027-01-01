@@ -87,3 +87,43 @@ function safe_name(string $name): string
     $name = ltrim(mb_substr($name, -120), '. ');
     return $name === '' ? 'file' : $name;
 }
+
+/** Vero solo dal browser di questo PC su http://localhost: lì vale il codice di prova. */
+function locale_di_prova(): bool
+{
+    return in_array($_SERVER['REMOTE_ADDR'] ?? '', ['127.0.0.1', '::1'], true)
+        && preg_match('/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/D', $_SERVER['HTTP_HOST'] ?? '') === 1
+        && !isset($_SERVER['HTTP_X_FORWARDED_FOR']);
+}
+
+function codice_prova(): string
+{
+    $file = data_dir() . '/codice_prova.txt';
+    if (!is_file($file)) file_put_contents($file, 'TEST-' . strtoupper(bin2hex(random_bytes(4))), LOCK_EX);
+    return trim((string) file_get_contents($file));
+}
+
+/** Produzione: codice rilasciato dall'Ente per quella matricola. In locale: anche il codice di prova. */
+function agente_valido(string $matricola, string $token): ?array
+{
+    if (!preg_match(MATRICOLA_RE, $matricola)) return null;
+    $agente = users()['agenti'][$matricola] ?? null;
+    if ($agente && hash_equals($agente['token_sha256'], hash('sha256', $token))) return $agente;
+    return locale_di_prova() && hash_equals(codice_prova(), $token) ? ['nome' => "PROVA $matricola"] : null;
+}
+
+/** Copia con i nomi veri in <dati>/leggibili/<numero ricevuta>/. */
+function copia_leggibile(string $done): void
+{
+    $numero = (string) (read_json("$done/ricevuta.json")['numero'] ?? '');
+    if ($numero === '') return;
+    $manifest = read_json("$done/manifest.json");
+    $dir = data_dir("leggibili/$numero");
+    write_json("$dir/scheda.json", $manifest['pratica'] ?? []);
+    $n = 0;
+    foreach ($manifest['files'] ?? [] as $fid => $f) {
+        $nome = safe_name((string) ($f['name'] ?? 'file'));
+        if (preg_match('/\.(php\d?|phtml|phar|htaccess)$/i', $nome)) $nome .= '.txt';
+        copy("$done/files/$fid", "$dir/" . ++$n . "-$nome");
+    }
+}

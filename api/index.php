@@ -25,14 +25,19 @@ function fail(string $message, int $status = 400, bool $retry = false): never
 }
 
 try {
+    // Aperto dal browser su questo PC: pagina di prova
+    if ($_SERVER['REQUEST_METHOD'] === 'GET' && locale_di_prova()) {
+        require __DIR__ . '/prova.php';
+        exit;
+    }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('Metodo non ammesso', 405);
     if (!throttle()) fail('Troppi tentativi: riprova tra qualche minuto.', 429);
 
     $matricola = $_SERVER['HTTP_X_MATRICOLA'] ?? '';
     $token = $_SERVER['HTTP_X_TOKEN'] ?? '';
     $users = users();
-    $agent = preg_match(MATRICOLA_RE, $matricola) ? ($users['agenti'][$matricola] ?? null) : null;
-    if (!$agent || !hash_equals($agent['token_sha256'], hash('sha256', $token))) {
+    $agent = agente_valido($matricola, $token);
+    if (!$agent) {
         throttle(true);
         fail('Codice volontario o codice di invio non validi.', 401);
     }
@@ -154,6 +159,7 @@ try {
             $receipt = ['numero' => $numero, 'ricevutaIl' => date('c'), 'sha256' => $manifest['impronta']];
             write_json("$dir/ricevuta.json", $receipt);
             if (!rename($dir, $done)) fail('Archiviazione non riuscita.', 500, true);
+            copia_leggibile($done);
             reply(['ok' => true, 'receipt' => $receipt]);
         });
     }

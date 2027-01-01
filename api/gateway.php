@@ -66,6 +66,7 @@ function store(string $source, array $auth): array {
         write_json("$dir/manifest.json", $manifest);
         write_json("$dir/ricevuta.json", $receipt);
         if (!rename($dir, $done)) throw new RuntimeException('ARCHIVE');
+        copia_leggibile($done);
         return $receipt;
     });
 }
@@ -112,8 +113,8 @@ try {
             $n = unpack('N', substr($plain, 0, 4))[1];
             $h = json_decode(substr($plain, 4, $n), true)['dati']['headers'] ?? [];
             $m = (string) ($h['X-Matricola'] ?? '');
-            $agent = preg_match(MATRICOLA_RE, $m) ? (users()['agenti'][$m] ?? null) : null;
-            if (!$agent || !hash_equals($agent['token_sha256'], hash('sha256', (string) ($h['X-Token'] ?? '')))) {
+            $agent = agente_valido($m, (string) ($h['X-Token'] ?? ''));
+            if (!$agent) {
                 throttle(true);
                 refuse('Codice volontario o di invio non validi.', 401);
             }
