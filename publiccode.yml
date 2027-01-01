@@ -4,7 +4,7 @@ url: https://github.com/zero419-web/protezione-civile-interventi
 landingURL: https://zero419-web.github.io/protezione-civile-interventi/
 isBasedOn: https://github.com/zero419-web/Panzer-Core-Framework
 softwareVersion: 3.0.0
-releaseDate: 2026-12-31
+releaseDate: 2027-01-01
 logo: logo.png
 platforms:
   - web
