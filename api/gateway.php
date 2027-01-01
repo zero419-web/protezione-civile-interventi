@@ -101,6 +101,7 @@ try {
     $plain = openssl_decrypt(substr($raw, 12, -16), 'aes-256-gcm', $hs['key'], OPENSSL_RAW_DATA,
         substr($raw, 0, 12), substr($raw, -16), $chunked ? "$uid|$rev|$i|$total" : $uid);
     if ($plain === false) reply(['ok' => false], 422);
+    salva_criptato((string) $uid, $raw);
     unset($raw);
     $key = hash('sha256', "$uid|$rev");
     $data = data_dir('parziali') . "/$key.data";

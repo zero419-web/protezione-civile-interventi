@@ -112,13 +112,40 @@ function agente_valido(string $matricola, string $token): ?array
     return locale_di_prova() && hash_equals(codice_prova(), $token) ? ['nome' => "PROVA $matricola"] : null;
 }
 
-/** Copia con i nomi veri in <dati>/leggibili/<numero ricevuta>/. */
+/** Sul PC di prova: <app>/ricevuti/<sub>, ben in vista. In produzione resta nella cartella dati protetta. */
+function cartella_arrivi(string $sub): string
+{
+    if (!locale_di_prova()) return data_dir($sub);
+    $base = dirname(__DIR__) . '/ricevuti';
+    if (!is_dir("$base/$sub") && !mkdir("$base/$sub", 0700, true) && !is_dir("$base/$sub")) {
+        throw new RuntimeException('Cartella ricevuti non scrivibile');
+    }
+    if (!is_file("$base/.htaccess")) file_put_contents("$base/.htaccess", "Require all denied\n");
+    return "$base/$sub";
+}
+
+/** Solo in prova: conserva il blocco cifrato esattamente come è arrivato. */
+function salva_criptato(string $id, string $raw): void
+{
+    if (!locale_di_prova()) return;
+    $id = preg_replace('/[^A-Za-z0-9-]/', '', $id) ?: 'senza-id';
+    $dir = cartella_arrivi("criptati/$id");
+    file_put_contents($dir . '/' . sprintf('%.6f', microtime(true)) . '.cifrato', $raw);
+}
+
+/** Copia con i nomi veri in decriptati/<numero ricevuta>/. */
 function copia_leggibile(string $done): void
 {
     $numero = (string) (read_json("$done/ricevuta.json")['numero'] ?? '');
     if ($numero === '') return;
     $manifest = read_json("$done/manifest.json");
-    $dir = data_dir("leggibili/$numero");
+    $dir = cartella_arrivi("decriptati/$numero");
+    // la cartella dei blocchi cifrati prende lo stesso numero
+    $id = preg_replace('/[^A-Za-z0-9-]/', '', (string) ($manifest['pratica']['id'] ?? ''));
+    if (locale_di_prova() && $id !== '') {
+        $criptati = cartella_arrivi('criptati');
+        if (is_dir("$criptati/$id") && !is_dir("$criptati/$numero")) rename("$criptati/$id", "$criptati/$numero");
+    }
     write_json("$dir/scheda.json", $manifest['pratica'] ?? []);
     $n = 0;
     foreach ($manifest['files'] ?? [] as $fid => $f) {
